@@ -11,10 +11,10 @@ O alvo é a **avaliação de malignidade dos radiologistas**, não confirmação
 | Seleção | Critérios, exclusões e manifesto em [selecao/](selecao/) e [critérios de seleção](docs/criterios_selecao.md). |
 | Pré-processamento | Divisão agrupada por paciente e pesos calculados somente no treino: [split_por_paciente.py](split_por_paciente.py) e [preprocessamento/](preprocessamento/). |
 | Transformação | Patches 2.5D (axial, coronal, sagital), 3 × 64 × 64, normalizados para [0, 1]; [critérios](docs/criterios_transformacao.md) e [implementação](transformacao/extrai_patches.py). |
-| Mineração | CNN rasa e ResNet18 treinadas; comparação, cinco sementes e CV do baseline em cinco dobras agrupadas por paciente. |
-| Interpretação | Comparação pareada, IC 95% por paciente, piso do diâmetro, testes de estresse e limitações em [resultados_comparacao.md](docs/resultados_comparacao.md). |
+| Mineração | CNN rasa, ResNet18 e EfficientNet-B0 treinadas; comparação pareada, cinco sementes e validação cruzada em cinco dobras agrupadas por paciente para a CNN rasa e a ResNet18. |
+| Interpretação | Comparação pareada, IC 95% por paciente, piso do diâmetro, pontos de operação clínicos, desempenho por faixa de tamanho, análise de erro caso a caso, testes de estresse e limitações em [resultados_comparacao.md](docs/resultados_comparacao.md). |
 
-As extensões da Sprint 6 são acompanhadas nas issues [#42](https://github.com/EduardoChiela/PI3-Grupo-1/issues/42), [#43](https://github.com/EduardoChiela/PI3-Grupo-1/issues/43) e [#45](https://github.com/EduardoChiela/PI3-Grupo-1/issues/45). A CV da ResNet e seus novos ICs estão na [PR #53](https://github.com/EduardoChiela/PI3-Grupo-1/pull/53); os respectivos scripts ficam disponíveis na `main` após a integração.
+As extensões da Sprint 6 já estão integradas na `main`: pontos de operação clínicos ([#42](https://github.com/EduardoChiela/PI3-Grupo-1/issues/42)), desempenho por faixa de tamanho e teste contra o piso do diâmetro ([#43](https://github.com/EduardoChiela/PI3-Grupo-1/issues/43)), EfficientNet-B0 ([#44](https://github.com/EduardoChiela/PI3-Grupo-1/issues/44)), validação cruzada de cinco dobras incluindo a ResNet ([#45](https://github.com/EduardoChiela/PI3-Grupo-1/issues/45)) e análise de erro caso a caso ([#48](https://github.com/EduardoChiela/PI3-Grupo-1/issues/48)).
 
 ## Dados e resultados publicados
 
@@ -40,11 +40,49 @@ Resultados de **teste holdout**, conforme [comparação da Sprint 5](docs/result
 |---|---:|---:|---:|---:|
 | CNN rasa | 0,961 | 0,943 | 0,862 | 0,4305 |
 | ResNet18 (layer3 + layer4) | 0,929 | 0,906 | 0,810 | 0,3614 |
+| EfficientNet-B0 (backbone congelado) | 0,855 | 0,887 | 0,621 | 0,3992 |
 | Diâmetro sozinho | 0,9463 | — | — | — |
 
-Os limiares dos modelos foram escolhidos por Youden na validação e aplicados ao teste. As métricas e os ICs completos estão no documento; as AUCs acima não são médias de CV. A diferença CNN × ResNet não foi significativa no DeLong por paciente (p = 0,133). A referência de diâmetro evidencia a importância de controlar o tamanho do nódulo.
+Os limiares dos modelos foram escolhidos por Youden na validação e aplicados ao teste. As métricas e os ICs completos estão no documento; as AUCs acima não são médias de CV. 
+
+**O resultado central do projeto é negativo, e está medido.** A referência que usa apenas o diâmetro do nódulo, sem treino nenhum, chega a AUC 0,9463. A CNN rasa fica 0,0146 acima dela, com IC 95% de -0,0215 a 0,0508 e **p = 0,427** no DeLong agrupado por paciente: não é possível afirmar que a rede supera esse piso. Nos 111 nódulos do teste, a imagem não acrescentou informação além do tamanho do nódulo. A comparação foi pré-registrada antes de o teste ser aberto. A diferença CNN × ResNet também não foi significativa (p = 0,133); a EfficientNet-B0 fica abaixo das duas, e aí a diferença é significativa (p = 0,002 contra a CNN e p = 0,032 contra a ResNet).
 
 Limitações: duas classes de avaliação radiológica; exclusão dos casos ambíguos de mediana 3; ausência de validação externa e de explicabilidade; representação 2.5D e ResNet18; variabilidade numérica da ResNet em CPU. A comparação com o LUNA16 explica 4 dos 9 exames de diferença por espaçamento e mantém **5 sem explicação**. Consulte as ameaças em [critérios de seleção](docs/criterios_selecao.md) e as ressalvas em [critérios de mineração](docs/criterios_mineracao.md).
+
+## Tabela única de resultados
+
+Todas as medidas publicadas, com o conjunto em que foram medidas, o intervalo quando existe e o arquivo versionado de onde saem.
+
+| Modelo ou referência | Conjunto | Métrica | Valor | IC 95% ou dispersão | Arquivo de origem |
+|---|---|---|---:|---|---|
+| CNN rasa | teste (111 nódulos, 69 pacientes) | AUC-ROC | 0,961 | [0,927; 0,986] | `mineracao/resultados/comparacao_s5/resultados.json` |
+| CNN rasa | teste | Sensibilidade | 0,943 | — | `mineracao/resultados/comparacao_s5/resultados.json` |
+| CNN rasa | teste | Especificidade | 0,862 | — | `mineracao/resultados/comparacao_s5/resultados.json` |
+| ResNet18 | teste | AUC-ROC | 0,929 | [0,875; 0,973] | `mineracao/resultados/comparacao_s5/resultados.json` |
+| ResNet18 | teste | Sensibilidade | 0,906 | — | `mineracao/resultados/comparacao_s5/resultados.json` |
+| ResNet18 | teste | Especificidade | 0,810 | — | `mineracao/resultados/comparacao_s5/resultados.json` |
+| EfficientNet-B0 | teste | AUC-ROC | 0,855 | [0,783; 0,917] | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
+| EfficientNet-B0 | teste | Sensibilidade | 0,887 | — | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
+| EfficientNet-B0 | teste | Especificidade | 0,621 | — | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
+| Diâmetro sozinho (piso, sem treino) | teste | AUC-ROC | 0,9463 | — | `mineracao/resultados/faixas_tamanho_s6/resultados.json` |
+| CNN rasa − diâmetro | teste | Δ AUC (DeLong por paciente) | 0,0146 | [-0,0215; 0,0508], p = 0,427 | `mineracao/resultados/faixas_tamanho_s6/resultados.json` |
+| ResNet18 − CNN rasa | teste | Δ AUC (DeLong por paciente) | -0,032 | [-0,076; 0,007], p = 0,133 | `mineracao/resultados/comparacao_s5/resultados.json` |
+| EfficientNet-B0 − CNN rasa | teste | Δ AUC (DeLong por paciente) | -0,106 | [-0,174; -0,038], p = 0,002 | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
+| EfficientNet-B0 − ResNet18 | teste | Δ AUC (DeLong por paciente) | -0,074 | [-0,143; -0,006], p = 0,032 | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
+| CNN rasa | teste, especificidade ≥ 0,90 | Sensibilidade | 0,811 | [0,685; 0,982] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| ResNet18 | teste, especificidade ≥ 0,90 | Sensibilidade | 0,774 | [0,627; 0,961] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| Diâmetro sozinho | teste, especificidade ≥ 0,90 | Sensibilidade (limiar 11,56 mm) | 0,849 | [0,729; 0,947] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| CNN rasa | teste, sensibilidade ≥ 0,85 | Especificidade | 0,879 | [0,792; 0,984] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| ResNet18 | teste, sensibilidade ≥ 0,85 | Especificidade | 0,897 | [0,750; 0,967] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| Diâmetro sozinho | teste, sensibilidade ≥ 0,85 | Especificidade (limiar 10,75 mm) | 0,845 | [0,721; 1,000] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| CNN rasa | teste, faixa 6 a 20 mm (81 nódulos) | AUC-ROC | 0,927 | [0,870; 0,973] | `mineracao/resultados/faixas_tamanho_s6/resultados.json` |
+| Diâmetro sozinho | teste, faixa 6 a 20 mm | AUC-ROC | 0,889 | [0,811; 0,958] | `mineracao/resultados/faixas_tamanho_s6/resultados.json` |
+| CNN rasa | validação cruzada, 5 dobras por paciente | AUC média | 0,937 | desvio 0,019 | `mineracao/resultados/sprint6/metricas_por_dobra.csv` |
+| ResNet18 | validação cruzada, 5 dobras por paciente | AUC média | 0,892 | desvio 0,017 | `mineracao/resultados/sprint6/metricas_por_dobra.csv` |
+| CNN rasa | validação, 5 sementes no split original | AUC média | 0,890 | desvio 0,009 | `mineracao/resultados/sprint5/tabela_sementes.csv` |
+| CNN rasa | validação, rótulos embaralhados | AUC média | 0,533 | — | `mineracao/resultados/estresse/resultados.json` |
+
+As faixas abaixo de 6 mm e acima de 20 mm não aparecem porque a AUC é indefinida nelas: no teste não há nenhum nódulo maligno abaixo de 6 mm (5 nódulos, todos benignos) e acima de 20 mm todos os 25 são malignos. Isso está declarado como limitação, e não omitido.
 
 ## Instalação e ambientes
 
@@ -193,7 +231,7 @@ python -m mineracao.teste_estresse --npz patches/patches_2_5d.npz --manifesto tr
 
 Grava `log_estresse.txt` e `resultados.json` na saída escolhida. Os resultados históricos e a distinção entre controle, embaralhamento e avaliação por tamanho estão nas seções 8–11 de [resultados_comparacao.md](docs/resultados_comparacao.md).
 
-Após a integração da PR #53, a CV da ResNet pode ser conferida e seu relatório regenerado por:
+A validação cruzada da ResNet é conferida e seu relatório regenerado por:
 
 ```bash
 python -m mineracao.experimentos_sprint6 --etapa verificar
@@ -201,6 +239,36 @@ python -m mineracao.relatorio_sprint6
 ```
 
 A etapa `--etapa resnet` inicia cinco treinos de 30 épocas nas dobras congeladas; a verificação e o relatório são operações distintas dessa etapa.
+
+### 6. Pontos de operação, faixas de tamanho e análise de erro
+
+Os três comandos abaixo só leem predições já salvas. Não treinam, não preveem e não escolhem limiar.
+
+```bash
+python -m mineracao.pontos_operacao
+python -m mineracao.faixas_tamanho
+python -m mineracao.analise_erros_baseline
+```
+
+| Comando | O que faz / saída |
+|---|---|
+| `pontos_operacao` | Sensibilidade com especificidade fixada em 0,90 e especificidade com sensibilidade fixada em 0,85, para a CNN rasa, a ResNet18 e o piso do diâmetro, com IC 95% por paciente. Grava `pontos_operacao_s6/resultados.json` e `secao_resultados.md`, e regenera a §12 de `resultados_comparacao.md`. |
+| `faixas_tamanho` | Composição e desempenho nas faixas < 6, 6 a 20 e > 20 mm, e o teste de DeLong da CNN rasa contra o piso do diâmetro. Grava `faixas_tamanho_s6/resultados.json`. |
+| `analise_erros_baseline` | Abre os 11 erros da CNN rasa no teste, com diâmetro, malignidade mediana e recorte de cada um. Grava `interpretacao/tabela_erros_baseline.csv` e as figuras correspondentes. A geração dos recortes exige o `patches/patches_2_5d.npz`. |
+
+### 7. EfficientNet-B0
+
+```bash
+python -m mineracao.resumo_efficientnet
+python -m mineracao.comparacao_efficientnet
+```
+
+| Comando | O que faz / saída |
+|---|---|
+| `resumo_efficientnet` | Lê os logs das configurações da EfficientNet-B0 e grava `efficientnet_s6/resumo_validacao.csv`, `resumo_validacao.md` e `escolha_validacao.json`. |
+| `comparacao_efficientnet` | Compara a configuração selecionada contra a CNN rasa e a ResNet18 no teste, com IC 95% e testes pareados por paciente. Grava `efficientnet_s6/comparacao_pareada.json`. |
+
+O treino novo fica em `mineracao/treino_efficientnet.py` e a avaliação de teste em `mineracao/avaliar_efficientnet.py`, com a mesma regra dos demais: a avaliação do teste exige opção explícita.
 
 ## Documentação e responsabilidades
 
