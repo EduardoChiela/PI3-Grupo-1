@@ -65,16 +65,16 @@ Todas as medidas publicadas, com o conjunto em que foram medidas, o intervalo qu
 | EfficientNet-B0 | teste | Sensibilidade | 0,887 | — | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
 | EfficientNet-B0 | teste | Especificidade | 0,621 | — | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
 | Diâmetro sozinho (piso, sem treino) | teste | AUC-ROC | 0,9463 | — | `mineracao/resultados/faixas_tamanho_s6/resultados.json` |
-| CNN rasa menos diâmetro | teste | Delta AUC (DeLong por paciente) | 0,0146 | [-0,0215; 0,0508], p = 0,427 | `mineracao/resultados/faixas_tamanho_s6/resultados.json` |
-| ResNet18 menos CNN rasa | teste | Delta AUC (DeLong por paciente) | -0,032 | [-0,076; 0,007], p = 0,133 | `mineracao/resultados/comparacao_s5/resultados.json` |
-| EfficientNet-B0 menos CNN rasa | teste | Delta AUC (DeLong por paciente) | -0,106 | [-0,174; -0,038], p = 0,002 | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
-| EfficientNet-B0 menos ResNet18 | teste | Delta AUC (DeLong por paciente) | -0,074 | [-0,143; -0,006], p = 0,032 | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
-| CNN rasa | teste, especificidade >= 0,90 | Sensibilidade | 0,811 | [0,685; 0,982] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
-| ResNet18 | teste, especificidade >= 0,90 | Sensibilidade | 0,774 | [0,627; 0,961] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
-| Diâmetro sozinho | teste, especificidade >= 0,90 | Sensibilidade (limiar 11,56 mm) | 0,849 | [0,729; 0,947] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
-| CNN rasa | teste, sensibilidade >= 0,85 | Especificidade | 0,879 | [0,792; 0,984] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
-| ResNet18 | teste, sensibilidade >= 0,85 | Especificidade | 0,897 | [0,750; 0,967] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
-| Diâmetro sozinho | teste, sensibilidade >= 0,85 | Especificidade (limiar 10,75 mm) | 0,845 | [0,721; 1,000] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| CNN rasa − diâmetro | teste | Δ AUC (DeLong por paciente) | 0,0146 | [-0,0215; 0,0508], p = 0,427 | `mineracao/resultados/faixas_tamanho_s6/resultados.json` |
+| ResNet18 − CNN rasa | teste | Δ AUC (DeLong por paciente) | -0,032 | [-0,076; 0,007], p = 0,133 | `mineracao/resultados/comparacao_s5/resultados.json` |
+| EfficientNet-B0 − CNN rasa | teste | Δ AUC (DeLong por paciente) | -0,106 | [-0,174; -0,038], p = 0,002 | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
+| EfficientNet-B0 − ResNet18 | teste | Δ AUC (DeLong por paciente) | -0,074 | [-0,143; -0,006], p = 0,032 | `mineracao/resultados/efficientnet_s6/comparacao_pareada.json` |
+| CNN rasa | teste, especificidade ≥ 0,90 | Sensibilidade | 0,811 | [0,685; 0,982] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| ResNet18 | teste, especificidade ≥ 0,90 | Sensibilidade | 0,774 | [0,627; 0,961] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| Diâmetro sozinho | teste, especificidade ≥ 0,90 | Sensibilidade (limiar 11,56 mm) | 0,849 | [0,729; 0,947] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| CNN rasa | teste, sensibilidade ≥ 0,85 | Especificidade | 0,879 | [0,792; 0,984] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| ResNet18 | teste, sensibilidade ≥ 0,85 | Especificidade | 0,897 | [0,750; 0,967] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
+| Diâmetro sozinho | teste, sensibilidade ≥ 0,85 | Especificidade (limiar 10,75 mm) | 0,845 | [0,721; 1,000] | `mineracao/resultados/pontos_operacao_s6/resultados.json` |
 | CNN rasa | teste, faixa 6 a 20 mm (81 nódulos) | AUC-ROC | 0,927 | [0,870; 0,973] | `mineracao/resultados/faixas_tamanho_s6/resultados.json` |
 | Diâmetro sozinho | teste, faixa 6 a 20 mm | AUC-ROC | 0,889 | [0,811; 0,958] | `mineracao/resultados/faixas_tamanho_s6/resultados.json` |
 | CNN rasa | validação cruzada, 5 dobras por paciente | AUC média | 0,937 | desvio 0,019 | `mineracao/resultados/sprint6/metricas_por_dobra.csv` |
@@ -252,8 +252,8 @@ python -m mineracao.analise_erros_baseline
 
 | Comando | O que faz / saída |
 |---|---|
-| `pontos_operacao` | Sensibilidade com especificidade fixada em 0,90 e especificidade com sensibilidade fixada em 0,85, para a CNN rasa, a ResNet18 e o piso do diâmetro, com IC 95% por paciente. Grava `pontos_operacao_s6/resultados.json` e `secao_resultados.md`, e regenera a secao 12 de `resultados_comparacao.md`. |
-| `faixas_tamanho` | Composição e desempenho nas faixas menor que 6, 6 a 20 e maior que 20 mm, e o teste de DeLong da CNN rasa contra o piso do diâmetro. Grava `faixas_tamanho_s6/resultados.json`. |
+| `pontos_operacao` | Sensibilidade com especificidade fixada em 0,90 e especificidade com sensibilidade fixada em 0,85, para a CNN rasa, a ResNet18 e o piso do diâmetro, com IC 95% por paciente. Grava `pontos_operacao_s6/resultados.json` e `secao_resultados.md`, e regenera a §12 de `resultados_comparacao.md`. |
+| `faixas_tamanho` | Composição e desempenho nas faixas < 6, 6 a 20 e > 20 mm, e o teste de DeLong da CNN rasa contra o piso do diâmetro. Grava `faixas_tamanho_s6/resultados.json`. |
 | `analise_erros_baseline` | Abre os 11 erros da CNN rasa no teste, com diâmetro, malignidade mediana e recorte de cada um. Grava `interpretacao/tabela_erros_baseline.csv` e as figuras correspondentes. A geração dos recortes exige o `patches/patches_2_5d.npz`. |
 
 ### 7. EfficientNet-B0
