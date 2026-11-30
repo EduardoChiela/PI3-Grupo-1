@@ -4,6 +4,38 @@ Projeto Integrador III: classificação binária de nódulos pulmonares previame
 
 O alvo é a **avaliação de malignidade dos radiologistas**, não confirmação histopatológica. O sistema recebe o nódulo localizado; não detecta lesões nem possui uma classe “normal”.
 
+**Para quem é.** O destinatário imaginado é o radiologista que precisa decidir se acompanha ou investiga um nódulo encontrado em tomografia. O que este repositório entrega não é um sistema para esse médico usar: é o núcleo técnico que um sistema assim precisaria ter, construído e medido com rigor suficiente para se saber se ele funciona. A decisão de construir só o núcleo está no [ADR 0001](docs/adr/0001-pipeline-de-etapas-sem-aplicacao-web.md).
+
+**Aviso.** Trabalho acadêmico de pesquisa. Nada aqui serve para decisão clínica.
+
+## Funcionalidades principais
+
+| O que faz | Onde está |
+|---|---|
+| **Seleciona nódulos** da coleção LIDC-IDRI aplicando critérios explícitos: espessura de corte ≤ 2,5 mm, consenso de ao menos três radiologistas e exclusão da malignidade mediana 3. | [selecao/](selecao/) · [critérios](docs/criterios_selecao.md) |
+| **Divide treino, validação e teste agrupando por paciente**, de modo que nenhum paciente apareça em dois conjuntos. A separação é verificada por código a cada carga. | [split_por_paciente.py](split_por_paciente.py) · [ADR 0005](docs/adr/0005-divisao-por-paciente-e-teste-aberto-uma-vez.md) |
+| **Transforma cada nódulo em um patch 2.5D** de 3 × 64 × 64, com os cortes axial, coronal e sagital como canais. | [transformacao/](transformacao/) · [ADR 0004](docs/adr/0004-representacao-2-5d.md) |
+| **Treina e avalia três modelos**: uma CNN rasa própria, uma ResNet18 e uma EfficientNet-B0, as duas últimas com transfer learning do ImageNet. | [mineracao/](mineracao/) · [critérios](docs/criterios_mineracao.md) |
+| **Compara os modelos contra um piso que usa só o diâmetro do nódulo**, com teste de DeLong agrupado por paciente. | [ADR 0007](docs/adr/0007-piso-do-diametro-como-referencia-obrigatoria.md) |
+| **Mede a confiança dos resultados**: intervalos de 95% por bootstrap de pacientes, cinco sementes, validação cruzada e teste de rótulos embaralhados. | [resultados_comparacao.md](docs/resultados_comparacao.md) |
+| **Abre os erros caso a caso**, com a imagem de cada nódulo que o modelo errou, o diâmetro e os escores dos radiologistas. | `mineracao/resultados/interpretacao/` |
+
+O que o sistema **não** faz: não encontra o nódulo na imagem (recebe o recorte já localizado), não tem classe "normal", não explica a predição e não tem interface, banco nem usuários.
+
+## Tecnologias usadas
+
+| Camada | Escolha | Por quê |
+|---|---|---|
+| Linguagem | Python 3.12 (CPython) | [ADR 0002](docs/adr/0002-python-pytorch-e-pylidc.md) |
+| Modelos | PyTorch 2.14 + torchvision 0.29, variante **CPU** | mesmo ADR |
+| Acesso à LIDC-IDRI | pylidc 0.2.3, pydicom, SimpleITK | mesmo ADR |
+| Dados e métricas | numpy, pandas, scikit-learn, scipy | — |
+| Figuras | matplotlib | — |
+| Persistência | arquivos versionados no Git (CSV, JSON, NPZ, PNG, TXT) | [ADR 0003](docs/adr/0003-arquivos-versionados-como-persistencia.md) |
+| Gestão | GitHub Issues, Projects e pull requests com revisão obrigatória | [ADR 0008](docs/adr/0008-gestao-em-github-projects-em-vez-de-trello.md) |
+
+Não há banco de dados, servidor, framework web nem GPU. Os pins estão em [requirements.txt](requirements.txt).
+
 ## Estado do KDD
 
 | Etapa | Estado e artefatos |
@@ -135,6 +167,21 @@ O `warn` do arquivo de configuração trata da localização dos DICOMs. É dife
 ## Reprodução por etapa
 
 **Use um checkout de trabalho.** Alguns comandos regeneram CSVs, figuras e documentos nos caminhos históricos. Preserve os artefatos congelados e confira `git diff` antes de versionar uma reexecução. As instruções de relatórios abaixo reaproveitam predições já salvas; reexecutar um treino é uma operação diferente.
+
+### Verificação rápida, em menos de um minuto
+
+Para quem só quer confirmar que o repositório é consistente, **sem baixar os 133 GB de DICOM e sem instalar PyTorch**. Basta `numpy`, `pandas` e `matplotlib`:
+
+```bash
+python -m mineracao.pontos_operacao
+git diff --stat docs/resultados_comparacao.md
+```
+
+O primeiro comando recalcula, a partir das predições versionadas, os pontos de operação clínicos e os intervalos de confiança por bootstrap de pacientes, e reescreve a §12 de `docs/resultados_comparacao.md`. O segundo deve mostrar **nenhuma diferença**: a seção publicada é reproduzida byte a byte.
+
+Isso é o que sustenta a afirmação de reprodutibilidade deste projeto. Os números do documento não foram digitados: eles saem dos arquivos.
+
+Os scripts de avaliação e comparação (`pontos_operacao`, `comparacao`, `faixas_tamanho`, `relatorio_sprint5`, `relatorio_sprint6`, `comparacao_efficientnet`) **não importam PyTorch**. Só os de treino importam. A figura PNG pode sair com bytes diferentes em outra versão do matplotlib, por causa da renderização de fonte; os números em CSV, JSON e Markdown é que são a referência.
 
 ### 1. Seleção e divisão por paciente
 
@@ -269,6 +316,36 @@ python -m mineracao.comparacao_efficientnet
 | `comparacao_efficientnet` | Compara a configuração selecionada contra a CNN rasa e a ResNet18 no teste, com IC 95% e testes pareados por paciente. Grava `efficientnet_s6/comparacao_pareada.json`. |
 
 O treino novo fica em `mineracao/treino_efficientnet.py` e a avaliação de teste em `mineracao/avaliar_efficientnet.py`, com a mesma regra dos demais: a avaliação do teste exige opção explícita.
+
+## Equipe e papéis
+
+| Integrante | GitHub | Papel principal |
+|---|---|---|
+| Áquila Micael Brugge Begozzi | [@AquilaMicael97](https://github.com/AquilaMicael97) | Coordenação do grupo, revisão das pull requests, protocolo de avaliação, introdução e discussão do relatório |
+| Eduardo Chiela | [@EduardoChiela](https://github.com/EduardoChiela) | Dono do repositório, modelos e protocolo de treino (ResNet18 e EfficientNet-B0) |
+| Leticia Victoria | [@Levicky06](https://github.com/Levicky06) | Revisão de literatura e trabalhos relacionados |
+| Luiz Wessel | [@Wessel2007](https://github.com/Wessel2007) | Testes de estresse, pontos de operação clínicos, desempenho por faixa de tamanho e seção de resultados |
+| Rafael Casarin | [@Rafael-Casarin](https://github.com/Rafael-Casarin) | Pré-processamento, divisão por paciente e transformação 2.5D |
+| William Ames | [@Willames94](https://github.com/Willames94) | Seleção dos nódulos, critério de rótulo e análise de erro |
+
+Os papéis acima descrevem a responsabilidade principal de cada um; as atribuições por entrega estão nas issues de cada sprint. Toda entrega passou por pull request com revisão obrigatória de um code owner antes do merge, conforme [.github/CODEOWNERS](.github/CODEOWNERS).
+
+## Requisitos e decisões de arquitetura
+
+**[Requisitos do sistema](docs/requisitos.md)** — os 26 requisitos funcionais, não funcionais e de domínio, cada um com prioridade, situação e evidência.
+
+**Decisões de arquitetura (ADRs):**
+
+| ADR | Decisão |
+|---|---|
+| [0001](docs/adr/0001-pipeline-de-etapas-sem-aplicacao-web.md) | Pipeline de etapas em scripts versionados, sem aplicação web |
+| [0002](docs/adr/0002-python-pytorch-e-pylidc.md) | Python 3.12 com PyTorch, pylidc e execução em CPU |
+| [0003](docs/adr/0003-arquivos-versionados-como-persistencia.md) | Arquivos versionados no Git como persistência, sem banco de dados |
+| [0004](docs/adr/0004-representacao-2-5d.md) | Representação 2.5D de três planos em vez de 2D ou 3D |
+| [0005](docs/adr/0005-divisao-por-paciente-e-teste-aberto-uma-vez.md) | Divisão por paciente e teste aberto uma única vez por modelo |
+| [0006](docs/adr/0006-rotulo-por-mediana-com-exclusao-da-nota-3.md) | Rótulo pela mediana dos radiologistas, com exclusão da nota 3 |
+| [0007](docs/adr/0007-piso-do-diametro-como-referencia-obrigatoria.md) | Piso do diâmetro como referência obrigatória de comparação |
+| [0008](docs/adr/0008-gestao-em-github-projects-em-vez-de-trello.md) | Gestão em GitHub Projects em vez de Trello |
 
 ## Documentação e responsabilidades
 
