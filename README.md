@@ -324,9 +324,9 @@ O treino novo fica em `mineracao/treino_efficientnet.py` e a avaliação de test
 | Áquila Micael Brugge Begozzi | [@AquilaMicael97](https://github.com/AquilaMicael97) | Coordenação do grupo, revisão das pull requests, protocolo de avaliação, introdução e discussão do relatório |
 | Eduardo Chiela | [@EduardoChiela](https://github.com/EduardoChiela) | Dono do repositório, modelos e protocolo de treino (ResNet18 e EfficientNet-B0) |
 | Leticia Victoria | [@Levicky06](https://github.com/Levicky06) | Revisão de literatura e trabalhos relacionados |
-| Luiz Wessel | [@Wessel2007](https://github.com/Wessel2007) | Testes de estresse, pontos de operação clínicos, desempenho por faixa de tamanho e seção de resultados |
-| Rafael Casarin | [@Rafael-Casarin](https://github.com/Rafael-Casarin) | Pré-processamento, divisão por paciente e transformação 2.5D |
-| William Ames | [@Willames94](https://github.com/Willames94) | Seleção dos nódulos, critério de rótulo e análise de erro |
+| Luiz Wessel | [@Wessel2007](https://github.com/Wessel2007) | Seleção dos nódulos (com William Ames), auditoria do acervo, comparação pareada entre modelos, testes de estresse, pontos de operação clínicos, desempenho por faixa de tamanho, execução dos treinos da EfficientNet-B0 e seção de resultados |
+| Rafael Casarin | [@Rafael-Casarin](https://github.com/Rafael-Casarin) | Pré-processamento, divisão por paciente, transformação 2.5D, protocolo de avaliação, validação cruzada agrupada por paciente das duas redes e documentação de reprodução |
+| William Ames | [@Willames94](https://github.com/Willames94) | Seleção dos nódulos (com Luiz Wessel), critério de rótulo e análise de erro |
 
 Os papéis acima descrevem a responsabilidade principal de cada um; as atribuições por entrega estão nas issues de cada sprint. Toda entrega passou por pull request com revisão obrigatória de um code owner antes do merge, conforme [.github/CODEOWNERS](.github/CODEOWNERS).
 
