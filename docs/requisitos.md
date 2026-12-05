@@ -58,7 +58,7 @@ Sprint 6, olhando para o produto inteiro, e não para o que coube no semestre:
 | RNF05 | Tempo de resposta de até 30 minutos por análise completa. | Média | **Não atendido** | O tempo de ponta a ponta a partir do DICOM não foi medido. A classificação em si, com o recorte pronto, leva segundos. |
 | RNF06 | Taxa de erro igual ou inferior a 10%. | Alta | Atendido em parte | Ver a nota 4.2. O modelo cumpre a meta na classe maligna e não cumpre na benigna. |
 | RNF07 | Arquitetura expansível para diferentes hospitais. | Baixa | Fora do escopo do PI3 | Não há arquitetura de serviço. |
-| RNF08 | Documentação adequada, arquitetura organizada e código estruturado. | Alta | Atendido | Código dividido por módulo, documentação em `docs/`, revisão obrigatória por pull request (`.github/CODEOWNERS`), sementes fixas e SHA-256 dos dados registrado em cada log. |
+| RNF08 | Documentação adequada, arquitetura organizada e código estruturado. | Média | Atendido | Código dividido por módulo, documentação em `docs/`, revisão obrigatória por pull request (`.github/CODEOWNERS`), sementes fixas e SHA-256 dos dados registrado em cada log. |
 
 ## 3. Requisitos de domínio (RD)
 
@@ -100,6 +100,12 @@ O RD07 segue atendido no que pede literalmente. Mas quem ler o número esperando
 como o modelo se comporta em nódulo pequeno não encontra resposta aqui, e nódulo pequeno
 é o caso mais importante para diagnóstico precoce.
 
+**O intervalo de confiança também precisa ser declarado.** A sensibilidade de 0,943 vem com
+IC 95% de [0,878; 1,000], calculado por bootstrap de pacientes (§3 de
+`docs/resultados_comparacao.md`). A estimativa pontual passa dos 90% que o RD07 pede, mas o
+limite inferior fica abaixo. Com 53 malignos no teste, o dado não sustenta afirmar que a
+meta foi batida com folga.
+
 ### 4.2 O RNF06 e o problema de escrita dele
 
 Este foi o único requisito que mostrou um defeito de redação quando a equipe tentou
@@ -115,14 +121,20 @@ justamente o tipo de erro que se quer controlar. O RNF06 fica declarado como **a
 parte**: o modelo marca como suspeito um número de nódulos benignos maior do que o
 requisito permitia, o que levaria a exames de acompanhamento desnecessários.
 
+**Trocar o limiar não resolve.** A maior sensibilidade que a CNN alcança no teste mantendo
+especificidade de pelo menos 0,90 é 0,811 (§12.2 de `docs/resultados_comparacao.md`), o que
+dá 18,9% de erro na classe maligna. Não existe ponto de operação nesta curva que deixe o
+erro em até 10% nas duas classes ao mesmo tempo. A limitação é do modelo e do tamanho do
+conjunto de teste, não da escolha do limiar.
+
 ## 5. Resumo
 
 | Categoria | Alta | Média | Baixa | Total |
 |---|---:|---:|---:|---:|
 | Funcionais (RF) | 4 | 3 | 4 | 11 |
-| Não funcionais (RNF) | 3 | 2 | 3 | 8 |
+| Não funcionais (RNF) | 2 | 3 | 3 | 8 |
 | Domínio (RD) | 4 | 1 | 2 | 7 |
-| **Total** | **11** | **6** | **9** | **26** |
+| **Total** | **10** | **7** | **9** | **26** |
 
 | Situação | Quantidade | Quais |
 |---|---:|---|
